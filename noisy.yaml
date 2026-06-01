@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: noisy
+  namespace: default
+  labels: {app: noisy}
+spec:
+  containers:
+  - name: gen
+    image: python:3.11-slim
+    command: ["python", "-c"]
+    args:
+    - |
+      import random, time
+      from datetime import datetime, timezone
+      tmpl = [
+        ("INFO",  "request path=/api/users status=200"),
+        ("WARN",  "slow query duration_ms=1200"),
+        ("ERROR", "db connection failed reason=timeout"),
+        ("ERROR", "null pointer in handler=/api/orders"),
+      ]
+      while True:
+        lvl, msg = random.choices(tmpl, weights=[5,2,2,1])[0]
+        ts = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+        print(f"{ts} {lvl} {msg}", flush=True)
+        time.sleep(random.uniform(0.1, 0.4))
